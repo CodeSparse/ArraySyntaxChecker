@@ -1,51 +1,111 @@
 public class Parser {
-/*Parser*/
-	private final String tokens [];
+	/* Parser */
+	private final String tokens[];
 	private int pos = 0;
 
-	public Parser(String [] tokens) {
+	public Parser(String[] tokens) {
 		this.tokens = tokens;
 	}
 
-	private String current(){
-		if (pos >= tokens.length){
+	// Helper function
+	private String current() {
+		if (pos >= tokens.length) {
 			return null;
-		}else{
+		} else {
 			return tokens[pos];
 		}
 	}
 
-	private String advance(){
+	private String advance() {
 		return tokens[pos++];
 	}
 
-	private void expect(String expected){
-		if (!current().equals(expected)){
-			error(
-				"Expected '" + expected + "'"
-			);
+	private void expect(String expected) {
+		if (current() == null || !current().equals(expected)) {
+			error("Expected '" + expected + "'");
 		}
 		advance();
 	}
 
-	private void error(String message) throws RuntimeException{
-		// Contains the token in which the error occurred
-		String token = current();
-
-		throw new RuntimeException(
-			"Syntax error near '" + token + "': " + message
-		);
+	private void expectNumber() {
+		if (!current().matches("\\d+")) {
+			error("Expected a number");
+		}
+		advance();
 	}
 
-	// helper function
-	//public String readline(String input){
-	//}
+	private void error(String message) throws RuntimeException {
+		throw new RuntimeException("Syntax error near '" + current() + "': " + message);
+	}
 
 	// Grammar Rules
-	private void program(){}
-	private void arrayDecl(){}
-	private void arrayAssign(){}
-	private void arrayAccess(){}
-	private void type(){}
-	private void numList(){}
+	private void program() {
+		arrayDecl();
+		arrayAssign();
+		arrayAccess();
+
+		if (current() != null) {
+			error("Unexpected token after program");
+		}
+	}
+
+	private void arrayDecl() {
+		type();
+
+		if (!isIdentifier(current())) {
+			error("Expected a array name");
+		}
+		advance();
+
+		expect("[");
+		numList();
+		expect("]");
+	}
+
+	private void arrayAssign() {
+		if (!isIdentifier(current())) {
+			error("Expected a array name");
+		}
+		advance();
+
+		expect("=");
+		expect("[");
+		expectNumber();
+		expect("]");
+		expect(";");
+	}
+
+	private void arrayAccess() {
+		if (!isIdentifier(current())) {
+			error("Expected a array name");
+		}
+		advance();
+
+		expect("[");
+		expectNumber();
+		expect("]");
+		expect("=");
+		expectNumber();
+		expect(";");
+	}
+
+	private void type() {
+		switch (current()) {
+			case "int", "float", "string" -> advance();
+			default -> error("Expected type 'int', 'float', or 'string'");
+		}
+	}
+
+	private void numList() {
+		expectNumber();
+		while (current() != null || current().equals(",")) {
+			advance();
+			expectNumber();
+		}
+	}
+
+	// Helper function
+	private boolean isIdentifier(String id) {
+		return id != null && id.matches("[a-zA-Z_][a-zA-Z0-9_]*");
+	}
 }
