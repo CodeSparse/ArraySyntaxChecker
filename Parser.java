@@ -39,7 +39,7 @@ public class Parser {
 	}
 
 	// Grammar Rules
-	private void program() {
+	public void program() {
 		arrayDecl();
 		arrayAssign();
 		arrayAccess();
@@ -53,13 +53,14 @@ public class Parser {
 		type();
 
 		if (!isIdentifier(current())) {
-			error("Expected a array name");
+			error("Expected an array name");
 		}
 		advance();
 
 		expect("[");
-		numList();
+		expectNumber();
 		expect("]");
+		expect(";");
 	}
 
 	private void arrayAssign() {
@@ -70,7 +71,7 @@ public class Parser {
 
 		expect("=");
 		expect("[");
-		expectNumber();
+		numList();
 		expect("]");
 		expect(";");
 	}
@@ -98,9 +99,10 @@ public class Parser {
 
 	private void numList() {
 		expectNumber();
-		while (current() != null || current().equals(",")) {
+		while (current() != null && current().equals(",")) {
 			advance();
 			expectNumber();
+			System.out.println("pass");
 		}
 	}
 
