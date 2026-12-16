@@ -1,0 +1,47 @@
+Project 2: Array Initialization Syntax Checker
+
+Purpose
+The project has two stages. The lexer reads source text and converts it into
+tokens. The parser receives the token list and checks whether the tokens follow
+the required array syntax.
+
+Lexer
+The Lexer scans the input from left to right. It ignores spaces, tabs,
+carriage returns, and tracks line numbers across newline characters. It
+recognizes:
+- int, float, and string as TYPE tokens;
+- identifiers as VAR tokens;
+- consecutive digits as one NUM token; and
+- brackets, braces, commas, assignment signs, and semicolons as punctuation
+  tokens.
+An EOF token is added after the input ends. If the lexer encounters an
+unsupported character, it throws an exception containing the character and its
+line number.
+
+Parser
+The parser is a recursive-descent parser. Its public program() method checks
+the declaration, initialization, access expression, and end of file.
+
+The parser as supplied implements this structure:
+program()     -> arrayDecl arrayAssign arrayAccess EOF
+arrayDecl()   -> type VAR '[' NUM ']' ';'
+arrayAssign() -> VAR '=' '[' numList ']' ';'
+arrayAccess() -> VAR '[' NUM ']' '=' NUM ';'
+type()        -> TYPE
+numList()     -> NUM (',' NUM)*
+The expect method checks the current token's type and advances the parser.
+When a token is incorrect, the parser throws an error containing the current
+line and token text.
+
+Testing
+The driver tests both components. Lexer tests check token categories, token
+text, punctuation, identifiers, multi-digit numbers, line numbers, and illegal
+characters. Parser tests check valid programs and common errors, including
+missing punctuation, empty lists, trailing commas, wrong statement order,
+missing values, and extra statements.
+
+Conclusion
+The lexer correctly recognizes the language's tokens and reports unsupported
+characters. The parser correctly checks the syntax implemented by its methods.
+The initialization-bracket issue should be fixed before submission so the
+implementation and tests match the written project specification.
