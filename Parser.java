@@ -1,41 +1,47 @@
+import java.util.List;
+
 public class Parser {
 	/* Parser */
-	private final String tokens[];
+	private final List<Token> tokens;
 	private int pos = 0;
 
-	public Parser(String[] tokens) {
+	public Parser(List<Token> tokens) {
 		this.tokens = tokens;
 	}
 
 	// Helper function
-	private String current() {
-		if (pos >= tokens.length) {
-			return null;
-		} else {
-			return tokens[pos];
-		}
+	private Token current() {
+		return tokens.get(pos);
 	}
 
-	private String advance() {
-		return tokens[pos++];
+	private Token advance() {
+		return tokens.get(pos++);
 	}
 
-	private void expect(String expected) {
-		if (current() == null || !current().equals(expected)) {
+	private void expect(TokenType expected) {
+		if (current().type != expected) {
 			error("Expected '" + expected + "'");
 		}
 		advance();
 	}
 
-	private void expectNumber() {
-		if (!current().matches("\\d+")) {
-			error("Expected a number");
+	private void expectText(TokenType type, String text) {
+		if (current().type != type || !current().text.equals(text)) {
+			error("Expected '" + text + "'");
 		}
 		advance();
 	}
 
+	// private void expectNumber() {
+	// if (!current().matches("\\d+")) {
+	// error("Expected a number");
+	// }
+	// advance();
+	// }
+
 	private void error(String message) throws RuntimeException {
-		throw new RuntimeException("Syntax error near '" + current() + "': " + message);
+		throw new RuntimeException("Syntax error on line '" + current().line + " near '" + current().text
+				+ "': " + message);
 	}
 
 	// Grammar Rules
@@ -44,7 +50,7 @@ public class Parser {
 		arrayAssign();
 		arrayAccess();
 
-		if (current() != null) {
+		if (current().type != TokenType.EOF) {
 			error("Unexpected token after program");
 		}
 	}
@@ -52,57 +58,81 @@ public class Parser {
 	private void arrayDecl() {
 		type();
 
-		if (!isIdentifier(current())) {
-			error("Expected an array name");
-		}
-		advance();
+		// if (!isIdentifier(current())) {
+		// error("Expected an array name");
+		// }
+		//
+		// advance();
 
-		expect("[");
-		expectNumber();
-		expect("]");
-		expect(";");
+		expect(TokenType.VAR);
+		expect(TokenType.LBRACKET);
+		expect(TokenType.NUM);
+		expect(TokenType.RBRACKET);
+		expect(TokenType.SEMI);
+		// expect("[");
+		// expectNumber();
+		// expect("]");
+		// expect(";");
 	}
 
 	private void arrayAssign() {
-		if (!isIdentifier(current())) {
-			error("Expected a array name");
-		}
-		advance();
+		// if (!isIdentifier(current())) {
+		// error("Expected a array name");
+		// }
+		// advance();
 
-		expect("=");
-		expect("[");
+		// expect("=");
+		// expect("[");
+		expect(TokenType.VAR);
+		expect(TokenType.ASSIGN);
+		expect(TokenType.LBRACKET);
 		numList();
-		expect("]");
-		expect(";");
+		expect(TokenType.RBRACKET);
+		expect(TokenType.SEMI);
+		// expect("]");
+		// expect(";");
 	}
 
 	private void arrayAccess() {
-		if (!isIdentifier(current())) {
-			error("Expected a array name");
-		}
-		advance();
+		// if (!isIdentifier(current())) {
+		// error("Expected a array name");
+		// }
+		// advance();
 
-		expect("[");
-		expectNumber();
-		expect("]");
-		expect("=");
-		expectNumber();
-		expect(";");
+		// expect("[");
+		// expectNumber();
+		// expect("]");
+		// expect("=");
+		// expectNumber();
+		// expect(";");
+
+		expect(TokenType.VAR);
+		expect(TokenType.LBRACKET);
+		expect(TokenType.NUM);
+		expect(TokenType.RBRACKET);
+
+		expect(TokenType.ASSIGN);
+		expect(TokenType.NUM);
+		expect(TokenType.SEMI);
 	}
 
 	private void type() {
-		switch (current()) {
-			case "int", "float", "string" -> advance();
-			default -> error("Expected type 'int', 'float', or 'string'");
+		// switch (current()) {
+		// case "int", "float", "string" -> advance();
+		// default -> error("Expected type 'int', 'float', or 'string'");
+		// }
+
+		if (current().type != TokenType.TYPE) {
+			error("Expected a type such as int, float, or string");
 		}
+		advance();
 	}
 
 	private void numList() {
-		expectNumber();
-		while (current() != null && current().equals(",")) {
+		expect(TokenType.NUM);
+		while (current().type == TokenType.COMMA) {
 			advance();
-			expectNumber();
-			System.out.println("pass");
+			expect(TokenType.NUM);
 		}
 	}
 
