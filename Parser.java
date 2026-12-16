@@ -1,23 +1,33 @@
 import java.util.List;
 
 public class Parser {
-	/* Parser */
+	// Parser Class
+	// Insures the inputted tokenized code (represented as a List<Token>) is
+	// syntactically correct
+	// This is more of a throwaway class meant to be used once and discarded per
+	// tokenized program
+
+	// Important Variables
 	private final List<Token> tokens;
 	private int pos = 0;
 
+	// Parser Constructor
+	// INFO: Takes in a List<Token> which will be checked
 	public Parser(List<Token> tokens) {
 		this.tokens = tokens;
 	}
 
-	// Helper function
+	// INFO: Returns what is at the current position of the pointer
 	private Token current() {
 		return tokens.get(pos);
 	}
 
+	// INFO: Advance the pointer
 	private Token advance() {
 		return tokens.get(pos++);
 	}
 
+	// INFO: Check if current is expected type of token
 	private void expect(TokenType expected) {
 		if (current().type != expected) {
 			error("Expected '" + expected + "'");
@@ -25,6 +35,8 @@ public class Parser {
 		advance();
 	}
 
+	// INFO: Check if current text was expected or not
+	// WARNING: Unused so probably dont use
 	private void expectText(TokenType type, String text) {
 		if (current().type != type || !current().text.equals(text)) {
 			error("Expected '" + text + "'");
@@ -39,12 +51,20 @@ public class Parser {
 	// advance();
 	// }
 
+	// INFO: Prints out a relevant error message for the user
 	private void error(String message) throws RuntimeException {
 		throw new RuntimeException("Syntax error on line '" + current().line + " near '" + current().text
 				+ "': " + message);
 	}
 
 	// Grammar Rules
+
+	// Program
+	// INFO: This check if the program is valid by throwing an error for any syntax
+	// error, otherwise nothing will happen
+	// as the code ran correctly (theoretically)
+	//
+	// NOTE: May be changed to return a boolean value unsure
 	public void program() {
 		arrayDecl();
 		arrayAssign();
@@ -55,6 +75,7 @@ public class Parser {
 		}
 	}
 
+	// Array Declaration
 	private void arrayDecl() {
 		type();
 
@@ -75,6 +96,7 @@ public class Parser {
 		// expect(";");
 	}
 
+	// Array Assignment
 	private void arrayAssign() {
 		// if (!isIdentifier(current())) {
 		// error("Expected a array name");
@@ -93,6 +115,7 @@ public class Parser {
 		// expect(";");
 	}
 
+	// Array Access
 	private void arrayAccess() {
 		// if (!isIdentifier(current())) {
 		// error("Expected a array name");
@@ -116,6 +139,8 @@ public class Parser {
 		expect(TokenType.SEMI);
 	}
 
+	// Type
+	// INFO: Returns whether the current Token is a TYPE (int, float, string)
 	private void type() {
 		// switch (current()) {
 		// case "int", "float", "string" -> advance();
@@ -128,6 +153,9 @@ public class Parser {
 		advance();
 	}
 
+	// Number List
+	// INFO: Used for multiple dilineated numbers listed, check for seperateed
+	// commas or whether there is just one number
 	private void numList() {
 		expect(TokenType.NUM);
 		while (current().type == TokenType.COMMA) {
@@ -137,6 +165,7 @@ public class Parser {
 	}
 
 	// Helper function
+	// WARNING: Unsued so probably don't use
 	private boolean isIdentifier(String id) {
 		return id != null && id.matches("[a-zA-Z_][a-zA-Z0-9_]*");
 	}
