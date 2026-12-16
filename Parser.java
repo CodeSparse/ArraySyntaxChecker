@@ -107,9 +107,9 @@ public class Parser {
 		// expect("[");
 		expect(TokenType.VAR);
 		expect(TokenType.ASSIGN);
-		expect(TokenType.LBRACKET);
+		expect(TokenType.LBRACE);
 		numList();
-		expect(TokenType.RBRACKET);
+		expect(TokenType.RBRACE);
 		expect(TokenType.SEMI);
 		// expect("]");
 		// expect(";");
